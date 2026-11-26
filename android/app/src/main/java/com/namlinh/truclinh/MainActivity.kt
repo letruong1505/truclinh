@@ -17,24 +17,38 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setBackgroundColor(Color.parseColor("#FFF8EC"))
-            setPadding(dp(64), dp(32), dp(64), dp(32))
+            setPadding(dp(24), dp(16), dp(24), dp(16))
         }
 
         root.addView(TextView(this).apply {
-            text = "Xin chào, Bé!"
-            textSize = 44f
+            text = "Xin chào, Bé! Chọn môn học nhé"
+            textSize = 30f
             gravity = Gravity.CENTER
             setTextColor(Color.parseColor("#2B2D42"))
         })
 
-        root.addView(bigButton("Toán: Đếm số & Phép cộng", "#FFD166") {
-            startActivity(Intent(this, MathActivity::class.java))
-        })
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        row.addView(squareCard("🔢", "Toán", "#FFD166") {
+            openTopics("math")
+        }.also { it.layoutParams = squareParams() })
+        row.addView(squareCard("🔤", "English", "#06D6A0") {
+            openTopics("english")
+        }.also { it.layoutParams = squareParams() })
 
-        root.addView(bigButton("English: Animals & Fruits", "#06D6A0") {
-            startActivity(Intent(this, EnglishActivity::class.java))
-        })
+        root.addView(row, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
 
         setContentView(root)
+    }
+
+    private fun openTopics(subject: String) {
+        startActivity(
+            Intent(this, TopicActivity::class.java)
+                .putExtra(TopicActivity.EXTRA_SUBJECT, subject)
+        )
     }
 }

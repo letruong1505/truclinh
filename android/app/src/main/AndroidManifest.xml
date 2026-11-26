@@ -17,6 +17,10 @@
         </activity>
 
         <activity
+            android:name=".TopicActivity"
+            android:screenOrientation="sensorLandscape" />
+
+        <activity
             android:name=".MathActivity"
             android:screenOrientation="sensorLandscape" />
 

@@ -46,9 +46,8 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
+        mode = if (intent.getStringExtra("mode") == "add") Mode.ADD else Mode.COUNT
         topBar.addView(pill("←") { finish() })
-        topBar.addView(pill("Đếm số") { mode = Mode.COUNT; newRound() })
-        topBar.addView(pill("Phép cộng") { mode = Mode.ADD; newRound() })
 
         prompt = TextView(this).apply {
             textSize = 36f

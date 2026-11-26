@@ -41,9 +41,6 @@ class EnglishActivity : Activity(), TextToSpeech.OnInitListener {
             gravity = Gravity.CENTER_VERTICAL
         }
         topBar.addView(pill("←") { finish() })
-        categories.keys.forEach { name ->
-            topBar.addView(pill(name) { showCategory(name) })
-        }
 
         grid = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -55,7 +52,7 @@ class EnglishActivity : Activity(), TextToSpeech.OnInitListener {
         ))
 
         setContentView(root)
-        showCategory(categories.keys.first())
+        showCategory(intent.getStringExtra("category") ?: "Animals")
     }
 
     /** Shows the words of one category in rows of three. Tapping a tile says the word. */
