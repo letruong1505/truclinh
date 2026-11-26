@@ -38,7 +38,7 @@ fun Context.squareCard(
     }
 
 /** Layout params that give a square card a fixed size with a little space around it. */
-fun Context.squareParams(sizeDp: Int = 220): LinearLayout.LayoutParams =
+fun Context.squareParams(sizeDp: Int = 220, marginDp: Int = 16): LinearLayout.LayoutParams =
     LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)).apply {
-        setMargins(dp(16), dp(16), dp(16), dp(16))
+        setMargins(dp(marginDp), dp(marginDp), dp(marginDp), dp(marginDp))
     }

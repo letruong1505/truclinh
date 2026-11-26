@@ -37,8 +37,10 @@ class TopicActivity : Activity() {
 
         val cards = if (isMath) {
             listOf(
-                Card("🐟", "Đếm số", "#FFD166") { open(MathActivity::class.java, "mode", "count") },
-                Card("🍎", "Phép cộng", "#FFD166") { open(MathActivity::class.java, "mode", "add") }
+                Card("🐟", "Đếm cá", "#FFD166") { open(MathActivity::class.java, "mode", "count") },
+                Card("🍎", "Đếm quả", "#FFD166") { open(MathActivity::class.java, "mode", "fruit") },
+                Card("➕", "Phép cộng", "#FFD166") { open(MathActivity::class.java, "mode", "add") },
+                Card("🔗", "Nối số", "#FFD166") { open(MathActivity::class.java, "mode", "match") }
             )
         } else {
             listOf(
@@ -51,9 +53,14 @@ class TopicActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
+        // Four cards need smaller squares to fit one row on a tablet.
+        val compact = cards.size > 2
         cards.forEach { card ->
             row.addView(squareCard(card.emoji, card.title, card.color, card.onClick)
-                .also { it.layoutParams = squareParams() })
+                .also { it.layoutParams = squareParams(
+                    sizeDp = if (compact) 160 else 220,
+                    marginDp = if (compact) 8 else 16
+                ) })
         }
         root.addView(row, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
