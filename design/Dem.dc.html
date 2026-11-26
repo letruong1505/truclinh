@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đếm số</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="width:1280px;height:800px;box-sizing:border-box;padding:40px 64px;background:#E8F7FF;font-family:Nunito,system-ui,sans-serif;display:flex;flex-direction:column;gap:32px">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <a href="Main.dc.html" style="width:96px;height:96px;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:#2B2D42">←</a>
+    <div style="font-size:40px;font-weight:900;color:#2B2D42">Đây là mấy con?</div>
+    <div style="width:96px;height:96px;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:#118AB2">🔊</div>
+  </div>
+  <div style="display:flex;gap:48px;flex:1">
+    <div style="flex:1;border-radius:40px;background:#FFFFFF;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:24px;padding:40px">
+      <div style="border-radius:32px;background:#FFD166;display:flex;align-items:center;justify-content:center;font-size:72px">🐟</div>
+      <div style="border-radius:32px;background:#FFD166;display:flex;align-items:center;justify-content:center;font-size:72px">🐟</div>
+      <div style="border-radius:32px;background:#FFD166;display:flex;align-items:center;justify-content:center;font-size:72px">🐟</div>
+      <div style="border-radius:32px;background:#FFD166;display:flex;align-items:center;justify-content:center;font-size:72px">🐟</div>
+      <div style="border-radius:32px;background:#FFD166;display:flex;align-items:center;justify-content:center;font-size:72px">🐟</div>
+      <div style="border-radius:32px;background:#FFD166;display:flex;align-items:center;justify-content:center;font-size:72px">🐟</div>
+    </div>
+    <div style="width:360px;display:flex;flex-direction:column;gap:24px">
+      <div style="flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">
+        <div style="border-radius:32px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;color:#2B2D42">1</div>
+        <div style="border-radius:32px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;color:#2B2D42">2</div>
+        <div style="border-radius:32px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;color:#2B2D42">3</div>
+        <div style="border-radius:32px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;color:#2B2D42">4</div>
+        <div style="border-radius:32px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;color:#2B2D42">5</div>
+        <div style="border-radius:32px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;color:#2B2D42">6</div>
+      </div>
+      <div style="height:120px;border-radius:32px;background:#06D6A0;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:#2B2D42">Số 6 — Six!</div>
+    </div>
+  </div>
+  <div style="font-size:22px;font-weight:700;color:#6B6F80;text-align:center">Chạm vào từng con cá để đếm. Bé chạm đúng số thì sao sẽ bay lên.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
