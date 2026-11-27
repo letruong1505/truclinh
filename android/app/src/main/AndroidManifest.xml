@@ -27,6 +27,10 @@
         <activity
             android:name=".EnglishActivity"
             android:screenOrientation="sensorLandscape" />
+
+        <activity
+            android:name=".VietnameseActivity"
+            android:screenOrientation="sensorLandscape" />
     </application>
 
 </manifest>
