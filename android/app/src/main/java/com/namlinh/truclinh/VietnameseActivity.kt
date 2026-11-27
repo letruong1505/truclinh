@@ -7,13 +7,12 @@ import android.speech.tts.TextToSpeech
 import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.TextView
 import java.util.Locale
 
 /** Tiếng Việt: bảng chữ cái and vocabulary. Tapping a tile says it aloud. */
 class VietnameseActivity : Activity(), TextToSpeech.OnInitListener {
 
-    /** [label] is shown big, [sub] below it, [say] is read aloud. */
+    /** [label] is the first line, [sub] the second line, [say] is read aloud. */
     private data class Item(val label: String, val sub: String, val say: String)
 
     private lateinit var tts: TextToSpeech
@@ -61,14 +60,14 @@ class VietnameseActivity : Activity(), TextToSpeech.OnInitListener {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#FDEFF4"))
-            setPadding(dp(32), dp(24), dp(32), dp(24))
+            setPadding(dp(16), dp(12), dp(16), dp(12))
         }
 
         val topBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        topBar.addView(pill("←") { finish() })
+        topBar.addView(backButton { finish() })
 
         grid = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -84,19 +83,26 @@ class VietnameseActivity : Activity(), TextToSpeech.OnInitListener {
         showCategory(intent.getStringExtra("category") ?: "Bảng chữ cái")
     }
 
-    /** Alphabet fills six tiles per row; the short vocabulary lists use three. */
+    /** Alphabet uses six small tiles per row; the vocabulary lists use three larger ones. */
     private fun showCategory(name: String) {
         grid.removeAllViews()
         val items = categories[name].orEmpty()
-        val columns = if (items.size > 6) 6 else 3
+        val isAlphabet = name == "Bảng chữ cái"
+        val columns = if (isAlphabet) 6 else 3
+        val tileHeight = if (isAlphabet) 90 else 110
+
         items.chunked(columns).forEach { chunk ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
             }
             chunk.forEach { item ->
-                val tile = tile("${item.label}\n${item.sub}", "#FFFFFF", 34f) { speak(item.say) }
-                tile.layoutParams = LinearLayout.LayoutParams(0, dp(120), 1f).apply {
-                    setMargins(dp(6), dp(6), dp(6), dp(6))
+                val tile = if (isAlphabet) {
+                    wordTile(item.label, item.sub, 24f, 18f) { speak(item.say) }
+                } else {
+                    wordTile(item.label, item.sub, 36f, 26f) { speak(item.say) }
+                }
+                tile.layoutParams = LinearLayout.LayoutParams(0, dp(tileHeight), 1f).apply {
+                    setMargins(dp(4), dp(4), dp(4), dp(4))
                 }
                 row.addView(tile)
             }
@@ -107,6 +113,8 @@ class VietnameseActivity : Activity(), TextToSpeech.OnInitListener {
     private fun speak(text: String) {
         if (ttsReady) {
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "vietnamese")
+        } else {
+            noVoiceToast("tiếng Việt")
         }
     }
 

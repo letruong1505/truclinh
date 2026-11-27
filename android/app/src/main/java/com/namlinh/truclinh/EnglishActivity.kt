@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.view.Gravity
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import java.util.Locale
 
 class EnglishActivity : Activity(), TextToSpeech.OnInitListener {
@@ -33,21 +34,22 @@ class EnglishActivity : Activity(), TextToSpeech.OnInitListener {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#EAFBF4"))
-            setPadding(dp(32), dp(24), dp(32), dp(24))
+            setPadding(dp(16), dp(12), dp(16), dp(12))
         }
 
         val topBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        topBar.addView(pill("←") { finish() })
+        topBar.addView(backButton { finish() })
 
         grid = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
+        val scroll = ScrollView(this).apply { addView(grid) }
 
         root.addView(topBar)
-        root.addView(grid, LinearLayout.LayoutParams(
+        root.addView(scroll, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
         ))
 
@@ -63,21 +65,21 @@ class EnglishActivity : Activity(), TextToSpeech.OnInitListener {
                 orientation = LinearLayout.HORIZONTAL
             }
             chunk.forEach { (emoji, word) ->
-                val tile = tile("$emoji\n$word", "#FFFFFF", 40f) { speak(word) }
-                tile.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
-                    setMargins(dp(8), dp(8), dp(8), dp(8))
+                val tile = wordTile(emoji, word, 36f, 26f) { speak(word) }
+                tile.layoutParams = LinearLayout.LayoutParams(0, dp(110), 1f).apply {
+                    setMargins(dp(6), dp(6), dp(6), dp(6))
                 }
                 row.addView(tile)
             }
-            grid.addView(row, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
-            ))
+            grid.addView(row)
         }
     }
 
     private fun speak(text: String) {
         if (ttsReady) {
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "english")
+        } else {
+            noVoiceToast("tiếng Anh")
         }
     }
 

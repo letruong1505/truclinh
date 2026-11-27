@@ -52,48 +52,54 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
             else -> Mode.COUNT
         }
 
+        // Landscape split: question and back button on the left, objects and answers on the right.
         val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+            orientation = LinearLayout.HORIZONTAL
             setBackgroundColor(Color.parseColor("#E8F7FF"))
-            setPadding(dp(32), dp(24), dp(32), dp(24))
+            setPadding(dp(16), dp(12), dp(16), dp(12))
         }
 
-        val topBar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+        val left = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
         }
-        topBar.addView(pill("←") { finish() })
+        left.addView(backButton { finish() })
 
         prompt = TextView(this).apply {
-            textSize = 36f
+            textSize = 26f
             gravity = Gravity.CENTER
             setTextColor(Color.parseColor("#2B2D42"))
-            setPadding(0, dp(16), 0, dp(16))
+            setPadding(0, dp(12), 0, dp(12))
         }
+        feedback = TextView(this).apply {
+            textSize = 22f
+            gravity = Gravity.CENTER
+            setTextColor(Color.parseColor("#118AB2"))
+        }
+        left.addView(prompt)
+        left.addView(feedback)
 
         objectsBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
-
-        feedback = TextView(this).apply {
-            textSize = 28f
-            gravity = Gravity.CENTER
-            setTextColor(Color.parseColor("#118AB2"))
-        }
-
         choicesRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-
-        root.addView(topBar)
-        root.addView(prompt)
-        root.addView(objectsBox, LinearLayout.LayoutParams(
+        val right = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        right.addView(objectsBox, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
         ))
-        root.addView(feedback)
-        root.addView(choicesRow)
+        right.addView(choicesRow, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+
+        root.addView(left, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+        root.addView(right, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 2f))
 
         setContentView(root)
         newRound()
@@ -137,7 +143,7 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
 
     private fun showNumberChoices(options: List<Int>) {
         options.forEach { n ->
-            choicesRow.addView(pill(n.toString()) { checkAnswer(n) })
+            choicesRow.addView(choiceButton(n.toString()) { checkAnswer(n) })
         }
     }
 
@@ -150,11 +156,11 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
             }
             chunk.forEachIndexed { i, emoji ->
                 val index = rowIndex * 5 + i + 1
-                val tile = tile(emoji, "#FFFFFF", 56f) {
+                val tile = tile(emoji, "#FFFFFF", 36f) {
                     speak(viNumbers.getOrElse(index) { index.toString() })
                 }
-                tile.layoutParams = LinearLayout.LayoutParams(dp(110), dp(110)).apply {
-                    setMargins(dp(6), dp(6), dp(6), dp(6))
+                tile.layoutParams = LinearLayout.LayoutParams(dp(72), dp(72)).apply {
+                    setMargins(dp(4), dp(4), dp(4), dp(4))
                 }
                 row.addView(tile)
             }
@@ -195,13 +201,13 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
         counts.forEachIndexed { index, count ->
             val group = TextView(this).apply {
                 text = fruit.repeat(count)
-                textSize = 44f
+                textSize = 36f
                 gravity = Gravity.CENTER_VERTICAL
                 background = roundedBg("#FFFFFF", 24)
-                setPadding(dp(16), dp(8), dp(16), dp(8))
+                setPadding(dp(16), dp(4), dp(16), dp(4))
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
-                ).apply { setMargins(dp(6), dp(6), dp(6), dp(6)) }
+                ).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }
                 setOnClickListener { onGroupTap(index) }
             }
             groupViews.add(group)
@@ -209,7 +215,7 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
         }
 
         counts.shuffled().forEach { n ->
-            val button = pill(n.toString()) { onNumberTap(n) }
+            val button = choiceButton(n.toString()) { onNumberTap(n) }
             matchButtons[n] = button
             choicesRow.addView(button)
         }
@@ -258,6 +264,8 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
     private fun speak(text: String) {
         if (ttsReady) {
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "math")
+        } else {
+            noVoiceToast("tiếng Việt")
         }
     }
 

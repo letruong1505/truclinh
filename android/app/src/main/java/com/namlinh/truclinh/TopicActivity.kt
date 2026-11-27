@@ -48,7 +48,7 @@ class TopicActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        topBar.addView(pill("←") { finish() })
+        topBar.addView(backButton { finish() })
         root.addView(topBar)
 
         val row = LinearLayout(this).apply {
