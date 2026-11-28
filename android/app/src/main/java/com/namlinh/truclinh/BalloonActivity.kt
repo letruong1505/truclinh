@@ -30,7 +30,7 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
     }
 
     private val handler = Handler(Looper.getMainLooper())
-    private val colors = listOf("#FF6B6B", "#FFD166", "#06D6A0", "#118AB2", "#EF476F", "#9B5DE5")
+    private val balloonColors = listOf("#FF6B6B", "#FFD166", "#06D6A0", "#118AB2", "#EF476F", "#9B5DE5")
     private val balloons = mutableListOf<Balloon>()
 
     private lateinit var tts: TextToSpeech
@@ -113,7 +113,7 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
             setTypeface(null, Typeface.BOLD)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.parseColor(colors.random()))
+                setColor(Color.parseColor(balloonColors.random()))
             }
         }
         val balloon = Balloon(view, value, correct)

@@ -73,8 +73,8 @@ class TopicActivity : Activity() {
             }
             chunk.forEach { card ->
                 row.addView(squareCard(
-                    card.emoji, card.title, card.color, card.onClick,
-                    emojiSize = 44f, titleSize = 20f
+                    card.emoji, card.title, card.color,
+                    emojiSize = 44f, titleSize = 20f, onClick = card.onClick
                 ).also { it.layoutParams = squareParams(sizeDp = 130, marginDp = 8) })
             }
             list.addView(row)

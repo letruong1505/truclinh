@@ -14,9 +14,9 @@ fun Context.squareCard(
     emoji: String,
     title: String,
     color: String,
-    onClick: () -> Unit,
     emojiSize: Float = 72f,
-    titleSize: Float = 30f
+    titleSize: Float = 30f,
+    onClick: () -> Unit
 ): LinearLayout =
     LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
