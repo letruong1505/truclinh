@@ -172,13 +172,13 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
             balloon.popped = true
             score++
             scoreText.text = "⭐ $score"
-            feedback.text = "Giỏi quá!"
-            speak("Đúng rồi!")
+            feedback.text = "Trúc Linh ơi, giỏi quá!"
+            speak("Trúc Linh ơi, đúng rồi!")
             removeBalloon(balloon)
             handler.postDelayed({ startRound() }, 1200)
         } else {
-            feedback.text = "Thử lại nhé!"
-            speak("Thử lại nhé")
+            feedback.text = "Trúc Linh ơi, thử lại con nhé!"
+            speak("Trúc Linh ơi, thử lại con nhé")
         }
     }
 

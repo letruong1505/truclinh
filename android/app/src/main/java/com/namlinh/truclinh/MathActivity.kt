@@ -181,12 +181,12 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
         if (locked) return
         if (n == answer) {
             locked = true
-            feedback.text = "Giỏi quá!"
-            speak("Đúng rồi! ${viNumbers.getOrElse(n) { n.toString() }}")
+            feedback.text = "Trúc Linh ơi, giỏi quá!"
+            speak("Trúc Linh ơi, đúng rồi! ${viNumbers.getOrElse(n) { n.toString() }}")
             choicesRow.postDelayed({ newRound() }, 1800)
         } else {
-            feedback.text = "Thử lại nhé!"
-            speak("Thử lại nhé")
+            feedback.text = "Trúc Linh ơi, thử lại con nhé!"
+            speak("Trúc Linh ơi, thử lại con nhé")
         }
     }
 
@@ -247,17 +247,17 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
                 alpha = 0.3f
             }
             selectedGroup = null
-            feedback.text = "Đúng rồi!"
-            speak("Đúng rồi! ${viNumbers.getOrElse(n) { n.toString() }}")
+            feedback.text = "Trúc Linh ơi, đúng rồi!"
+            speak("Trúc Linh ơi, đúng rồi! ${viNumbers.getOrElse(n) { n.toString() }}")
 
             if (matchedGroups.size == matchCounts.size) {
                 locked = true
-                feedback.text = "Giỏi quá!"
+                feedback.text = "Trúc Linh ơi, giỏi quá!"
                 choicesRow.postDelayed({ newRound() }, 1800)
             }
         } else {
-            feedback.text = "Thử lại nhé!"
-            speak("Thử lại nhé")
+            feedback.text = "Trúc Linh ơi, thử lại con nhé!"
+            speak("Trúc Linh ơi, thử lại con nhé")
         }
     }
 
