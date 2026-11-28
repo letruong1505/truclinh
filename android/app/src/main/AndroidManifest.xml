@@ -31,6 +31,10 @@
         <activity
             android:name=".VietnameseActivity"
             android:screenOrientation="sensorLandscape" />
+
+        <activity
+            android:name=".BalloonActivity"
+            android:screenOrientation="sensorLandscape" />
     </application>
 
 </manifest>

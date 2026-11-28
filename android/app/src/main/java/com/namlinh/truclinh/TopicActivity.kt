@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.LinearLayout
+import android.widget.ScrollView
 
 /** Second screen: shows the topics of the chosen subject as square cards. */
 class TopicActivity : Activity() {
@@ -22,26 +23,35 @@ class TopicActivity : Activity() {
 
         val (background, cards) = when (intent.getStringExtra(EXTRA_SUBJECT)) {
             "english" -> Pair("#EAFBF4", listOf(
-                Card("🐱", "Animals", "#06D6A0") { open(EnglishActivity::class.java, "category", "Animals") },
-                Card("🍓", "Fruits", "#06D6A0") { open(EnglishActivity::class.java, "category", "Fruits") }
+                topic("🐱", "Animals", "#06D6A0", EnglishActivity::class.java, "category", "Animals"),
+                topic("🍓", "Fruits", "#06D6A0", EnglishActivity::class.java, "category", "Fruits"),
+                topic("🌈", "Colors", "#06D6A0", EnglishActivity::class.java, "category", "Colors"),
+                topic("👪", "Family", "#06D6A0", EnglishActivity::class.java, "category", "Family"),
+                topic("🏠", "Daily Things", "#06D6A0", EnglishActivity::class.java, "category", "Daily Things")
             ))
             "vietnamese" -> Pair("#FDEFF4", listOf(
-                Card("📖", "Bảng chữ cái", "#FFB3C7") { open(VietnameseActivity::class.java, "category", "Bảng chữ cái") },
-                Card("🐱", "Con vật", "#FFB3C7") { open(VietnameseActivity::class.java, "category", "Con vật") },
-                Card("🍎", "Hoa quả", "#FFB3C7") { open(VietnameseActivity::class.java, "category", "Hoa quả") }
+                topic("📖", "Bảng chữ cái", "#FFB3C7", VietnameseActivity::class.java, "category", "Bảng chữ cái"),
+                topic("🐱", "Con vật", "#FFB3C7", VietnameseActivity::class.java, "category", "Con vật"),
+                topic("🍎", "Hoa quả", "#FFB3C7", VietnameseActivity::class.java, "category", "Hoa quả"),
+                topic("🎨", "Màu sắc", "#FFB3C7", VietnameseActivity::class.java, "category", "Màu sắc"),
+                topic("👪", "Gia đình", "#FFB3C7", VietnameseActivity::class.java, "category", "Gia đình"),
+                topic("🏠", "Đồ vật", "#FFB3C7", VietnameseActivity::class.java, "category", "Đồ vật")
             ))
             else -> Pair("#E8F7FF", listOf(
-                Card("🐟", "Đếm cá", "#FFD166") { open(MathActivity::class.java, "mode", "count") },
-                Card("🍎", "Đếm quả", "#FFD166") { open(MathActivity::class.java, "mode", "fruit") },
-                Card("➕", "Phép cộng", "#FFD166") { open(MathActivity::class.java, "mode", "add") },
-                Card("🔗", "Nối số", "#FFD166") { open(MathActivity::class.java, "mode", "match") }
+                topic("🐟", "Đếm cá", "#FFD166", MathActivity::class.java, "mode", "count"),
+                topic("🍎", "Đếm quả", "#FFD166", MathActivity::class.java, "mode", "fruit"),
+                topic("➕", "Phép cộng", "#FFD166", MathActivity::class.java, "mode", "add"),
+                topic("🔗", "Nối số", "#FFD166", MathActivity::class.java, "mode", "match"),
+                Card("🎈", "Bắn bóng", "#FFD166") {
+                    startActivity(Intent(this, BalloonActivity::class.java))
+                }
             ))
         }
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor(background))
-            setPadding(dp(24), dp(16), dp(24), dp(16))
+            setPadding(dp(24), dp(12), dp(24), dp(12))
         }
 
         val topBar = LinearLayout(this).apply {
@@ -51,27 +61,40 @@ class TopicActivity : Activity() {
         topBar.addView(backButton { finish() })
         root.addView(topBar)
 
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+        // Three cards per row; the list scrolls when a subject has more topics than fit.
+        val list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
-        // More than two cards use smaller squares so they fit in one row on a tablet.
-        val compact = cards.size > 2
-        cards.forEach { card ->
-            row.addView(squareCard(card.emoji, card.title, card.color, card.onClick)
-                .also { it.layoutParams = squareParams(
-                    sizeDp = if (compact) 160 else 220,
-                    marginDp = if (compact) 8 else 16
-                ) })
+        cards.chunked(3).forEach { chunk ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+            }
+            chunk.forEach { card ->
+                row.addView(squareCard(
+                    card.emoji, card.title, card.color, card.onClick,
+                    emojiSize = 44f, titleSize = 20f
+                ).also { it.layoutParams = squareParams(sizeDp = 130, marginDp = 8) })
+            }
+            list.addView(row)
         }
-        root.addView(row, LinearLayout.LayoutParams(
+        val scroll = ScrollView(this).apply { addView(list) }
+        root.addView(scroll, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
         ))
 
         setContentView(root)
     }
 
-    private fun open(target: Class<*>, key: String, value: String) {
+    private fun topic(
+        emoji: String,
+        title: String,
+        color: String,
+        target: Class<*>,
+        key: String,
+        value: String
+    ) = Card(emoji, title, color) {
         startActivity(Intent(this, target).putExtra(key, value))
     }
 

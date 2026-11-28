@@ -9,23 +9,12 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import java.util.Locale
 
+/** English topics. Tapping a tile says the word. Content lives in [Lessons]. */
 class EnglishActivity : Activity(), TextToSpeech.OnInitListener {
 
     private lateinit var tts: TextToSpeech
     private var ttsReady = false
     private lateinit var grid: LinearLayout
-
-    /** Category name to list of (emoji, English word). */
-    private val categories = linkedMapOf(
-        "Animals" to listOf(
-            "🐱" to "Cat", "🐶" to "Dog", "🐟" to "Fish",
-            "🐦" to "Bird", "🐮" to "Cow", "🦆" to "Duck"
-        ),
-        "Fruits" to listOf(
-            "🍎" to "Apple", "🍌" to "Banana", "🍊" to "Orange",
-            "🍇" to "Grapes", "🍉" to "Watermelon", "🍓" to "Strawberry"
-        )
-    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,15 +46,15 @@ class EnglishActivity : Activity(), TextToSpeech.OnInitListener {
         showCategory(intent.getStringExtra("category") ?: "Animals")
     }
 
-    /** Shows the words of one category in rows of three. Tapping a tile says the word. */
+    /** Shows the words of one topic in rows of three. Tapping a tile says the word. */
     private fun showCategory(name: String) {
         grid.removeAllViews()
-        categories[name].orEmpty().chunked(3).forEach { chunk ->
+        Lessons.english[name].orEmpty().chunked(3).forEach { chunk ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
             }
-            chunk.forEach { (emoji, word) ->
-                val tile = wordTile(emoji, word, 36f, 26f) { speak(word) }
+            chunk.forEach { item ->
+                val tile = wordTile(item.first, item.second, 36f, 26f) { speak(item.say) }
                 tile.layoutParams = LinearLayout.LayoutParams(0, dp(110), 1f).apply {
                     setMargins(dp(6), dp(6), dp(6), dp(6))
                 }

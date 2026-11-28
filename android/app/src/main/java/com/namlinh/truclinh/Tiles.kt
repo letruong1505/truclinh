@@ -14,7 +14,9 @@ fun Context.squareCard(
     emoji: String,
     title: String,
     color: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    emojiSize: Float = 72f,
+    titleSize: Float = 30f
 ): LinearLayout =
     LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
@@ -25,12 +27,12 @@ fun Context.squareCard(
 
         addView(TextView(this@squareCard).apply {
             text = emoji
-            textSize = 72f
+            textSize = emojiSize
             gravity = Gravity.CENTER
         })
         addView(TextView(this@squareCard).apply {
             text = title
-            textSize = 30f
+            textSize = titleSize
             gravity = Gravity.CENTER
             setTextColor(Color.parseColor("#2B2D42"))
             setTypeface(null, Typeface.BOLD)
