@@ -25,15 +25,11 @@
             android:screenOrientation="sensorLandscape" />
 
         <activity
-            android:name=".EnglishActivity"
-            android:screenOrientation="sensorLandscape" />
-
-        <activity
-            android:name=".VietnameseActivity"
-            android:screenOrientation="sensorLandscape" />
-
-        <activity
             android:name=".BalloonActivity"
+            android:screenOrientation="sensorLandscape" />
+
+        <activity
+            android:name=".LessonActivity"
             android:screenOrientation="sensorLandscape" />
     </application>
 

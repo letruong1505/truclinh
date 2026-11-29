@@ -8,7 +8,7 @@ import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.ScrollView
 
-/** Second screen: shows the topics of the chosen subject as square cards. */
+/** Second screen: shows the topics of the chosen subject as square cards, five per row. */
 class TopicActivity : Activity() {
 
     private data class Card(
@@ -23,25 +23,32 @@ class TopicActivity : Activity() {
 
         val (background, cards) = when (intent.getStringExtra(EXTRA_SUBJECT)) {
             "english" -> Pair("#EAFBF4", listOf(
-                topic("🐱", "Animals", "#06D6A0", EnglishActivity::class.java, "category", "Animals"),
-                topic("🍓", "Fruits", "#06D6A0", EnglishActivity::class.java, "category", "Fruits"),
-                topic("🌈", "Colors", "#06D6A0", EnglishActivity::class.java, "category", "Colors"),
-                topic("👪", "Family", "#06D6A0", EnglishActivity::class.java, "category", "Family"),
-                topic("🏠", "Daily Things", "#06D6A0", EnglishActivity::class.java, "category", "Daily Things")
+                lesson("🐱", "Animals", "#06D6A0", "english", "Animals"),
+                lesson("🍓", "Fruits", "#06D6A0", "english", "Fruits"),
+                lesson("🌈", "Colors", "#06D6A0", "english", "Colors"),
+                lesson("👪", "Family", "#06D6A0", "english", "Family"),
+                lesson("🏠", "Daily Things", "#06D6A0", "english", "Daily Things"),
+                lesson("👀", "Body", "#06D6A0", "english", "Body"),
+                lesson("🚌", "Transport", "#06D6A0", "english", "Transport"),
+                lesson("🍰", "Food", "#06D6A0", "english", "Food"),
+                lesson("⚽", "Sports", "#06D6A0", "english", "Sports")
             ))
             "vietnamese" -> Pair("#FDEFF4", listOf(
-                topic("📖", "Bảng chữ cái", "#FFB3C7", VietnameseActivity::class.java, "category", "Bảng chữ cái"),
-                topic("🐱", "Con vật", "#FFB3C7", VietnameseActivity::class.java, "category", "Con vật"),
-                topic("🍎", "Hoa quả", "#FFB3C7", VietnameseActivity::class.java, "category", "Hoa quả"),
-                topic("🎨", "Màu sắc", "#FFB3C7", VietnameseActivity::class.java, "category", "Màu sắc"),
-                topic("👪", "Gia đình", "#FFB3C7", VietnameseActivity::class.java, "category", "Gia đình"),
-                topic("🏠", "Đồ vật", "#FFB3C7", VietnameseActivity::class.java, "category", "Đồ vật")
+                lesson("📖", "Bảng chữ cái", "#FFB3C7", "vietnamese", "Bảng chữ cái"),
+                lesson("🐱", "Con vật", "#FFB3C7", "vietnamese", "Con vật"),
+                lesson("🍎", "Hoa quả", "#FFB3C7", "vietnamese", "Hoa quả"),
+                lesson("🎨", "Màu sắc", "#FFB3C7", "vietnamese", "Màu sắc"),
+                lesson("👪", "Gia đình", "#FFB3C7", "vietnamese", "Gia đình"),
+                lesson("🏠", "Đồ vật", "#FFB3C7", "vietnamese", "Đồ vật"),
+                lesson("👀", "Cơ thể", "#FFB3C7", "vietnamese", "Cơ thể"),
+                lesson("🚗", "Phương tiện", "#FFB3C7", "vietnamese", "Phương tiện"),
+                lesson("🍚", "Đồ ăn", "#FFB3C7", "vietnamese", "Đồ ăn")
             ))
             else -> Pair("#E8F7FF", listOf(
-                topic("🐟", "Đếm cá", "#FFD166", MathActivity::class.java, "mode", "count"),
-                topic("🍎", "Đếm quả", "#FFD166", MathActivity::class.java, "mode", "fruit"),
-                topic("➕", "Phép cộng", "#FFD166", MathActivity::class.java, "mode", "add"),
-                topic("🔗", "Nối số", "#FFD166", MathActivity::class.java, "mode", "match"),
+                game("🐟", "Đếm cá", MathActivity::class.java, "mode", "count"),
+                game("🍎", "Đếm quả", MathActivity::class.java, "mode", "fruit"),
+                game("➕", "Phép cộng", MathActivity::class.java, "mode", "add"),
+                game("🔗", "Nối số", MathActivity::class.java, "mode", "match"),
                 Card("🎈", "Bắn bóng", "#FFD166") {
                     startActivity(Intent(this, BalloonActivity::class.java))
                 }
@@ -51,7 +58,7 @@ class TopicActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor(background))
-            setPadding(dp(24), dp(12), dp(24), dp(12))
+            setPadding(dp(16), dp(8), dp(16), dp(8))
         }
 
         val topBar = LinearLayout(this).apply {
@@ -61,12 +68,12 @@ class TopicActivity : Activity() {
         topBar.addView(backButton { finish() })
         root.addView(topBar)
 
-        // Three cards per row; the list scrolls when a subject has more topics than fit.
+        // Five cards per row; the list scrolls if a subject has more rows than fit.
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
-        cards.chunked(3).forEach { chunk ->
+        cards.chunked(5).forEach { chunk ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
@@ -74,8 +81,8 @@ class TopicActivity : Activity() {
             chunk.forEach { card ->
                 row.addView(squareCard(
                     card.emoji, card.title, card.color,
-                    emojiSize = 44f, titleSize = 20f, onClick = card.onClick
-                ).also { it.layoutParams = squareParams(sizeDp = 130, marginDp = 8) })
+                    emojiSize = 40f, titleSize = 18f, onClick = card.onClick
+                ).also { it.layoutParams = squareParams(sizeDp = 120, marginDp = 6) })
             }
             list.addView(row)
         }
@@ -87,16 +94,19 @@ class TopicActivity : Activity() {
         setContentView(root)
     }
 
-    private fun topic(
-        emoji: String,
-        title: String,
-        color: String,
-        target: Class<*>,
-        key: String,
-        value: String
-    ) = Card(emoji, title, color) {
-        startActivity(Intent(this, target).putExtra(key, value))
-    }
+    private fun lesson(emoji: String, title: String, color: String, subject: String, category: String) =
+        Card(emoji, title, color) {
+            startActivity(
+                Intent(this, LessonActivity::class.java)
+                    .putExtra("subject", subject)
+                    .putExtra("category", category)
+            )
+        }
+
+    private fun game(emoji: String, title: String, target: Class<*>, key: String, value: String) =
+        Card(emoji, title, "#FFD166") {
+            startActivity(Intent(this, target).putExtra(key, value))
+        }
 
     companion object {
         const val EXTRA_SUBJECT = "subject"

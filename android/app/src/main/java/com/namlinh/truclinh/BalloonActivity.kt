@@ -100,14 +100,14 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
         speak(prompt.text.toString())
 
         spawnBalloon(correct = true)
-        repeat(5) { spawnBalloon(correct = false) }
+        repeat(2) { spawnBalloon(correct = false) }
     }
 
     private fun spawnBalloon(correct: Boolean) {
         val (label, value) = makeLabel(correct)
         val view = TextView(this).apply {
             text = label
-            textSize = 26f
+            textSize = 30f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
             setTypeface(null, Typeface.BOLD)
@@ -118,16 +118,16 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
         }
         val balloon = Balloon(view, value, correct)
         view.setOnClickListener { onBalloonTap(balloon) }
-        sky.addView(view, FrameLayout.LayoutParams(dp(96), dp(96)))
+        sky.addView(view, FrameLayout.LayoutParams(dp(120), dp(120)))
         balloons.add(balloon)
 
-        val maxX = (sky.width - dp(96)).coerceAtLeast(1)
+        val maxX = (sky.width - dp(120)).coerceAtLeast(1)
         view.x = Random.nextInt(0, maxX).toFloat()
 
         val fly = ObjectAnimator.ofFloat(
             view, "translationY", sky.height.toFloat(), -dp(110).toFloat()
         ).apply {
-            duration = Random.nextLong(6000, 9000)
+            duration = Random.nextLong(9000, 12000)
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     // Floated off the top without being popped: replace it.
