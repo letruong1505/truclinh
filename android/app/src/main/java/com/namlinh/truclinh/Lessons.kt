@@ -126,6 +126,26 @@ object Lessons {
             pic("⚽", "Football"), pic("🏀", "Basketball"), pic("🎾", "Tennis"),
             pic("🏐", "Volleyball"), pic("🏊", "Swimming"), pic("🏃", "Running"),
             pic("🪁", "Kite"), pic("🛹", "Skateboard"), pic("🚲", "Bicycle")
+        ),
+        "School" to listOf(
+            pic("✏️", "Pencil"), pic("📚", "Book"), pic("🎒", "Bag"),
+            pic("📏", "Ruler"), pic("🖍️", "Crayon"), pic("🪑", "Chair"),
+            pic("📝", "Paper"), pic("✂️", "Scissors"), pic("🖥️", "Computer")
+        ),
+        "Weather" to listOf(
+            pic("☀️", "Sun"), pic("🌧️", "Rain"), pic("☁️", "Cloud"),
+            pic("🌬️", "Wind"), pic("❄️", "Snow"), pic("⭐", "Star"),
+            pic("🌙", "Moon"), pic("🌈", "Rainbow"), pic("🌳", "Tree")
+        ),
+        "Clothes" to listOf(
+            pic("👕", "Shirt"), pic("👖", "Pants"), pic("👗", "Dress"),
+            pic("👟", "Shoes"), pic("🧦", "Socks"), pic("🧢", "Cap"),
+            pic("🧥", "Jacket"), pic("👓", "Glasses"), pic("🧤", "Gloves")
+        ),
+        "Vegetables" to listOf(
+            pic("🥕", "Carrot"), pic("🍅", "Tomato"), pic("🥔", "Potato"),
+            pic("🌽", "Corn"), pic("🥒", "Cucumber"), pic("🧅", "Onion"),
+            pic("🥦", "Broccoli"), pic("🌶️", "Pepper"), pic("🍆", "Eggplant")
         )
     )
 }

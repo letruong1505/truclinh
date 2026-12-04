@@ -40,6 +40,7 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
 
     private lateinit var tts: TextToSpeech
     private var ttsReady = false
+    private var pendingSpeech: String? = null
     private lateinit var sky: FrameLayout
     private lateinit var prompt: TextView
     private lateinit var feedback: TextView
@@ -180,7 +181,9 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
         if (ttsReady) {
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "balloon")
         } else {
-            noVoiceToast("tiếng Việt")
+            // The first prompt is often requested before the voice engine has started.
+            // Keep it and read it as soon as the engine is ready.
+            pendingSpeech = text
         }
     }
 
@@ -189,6 +192,13 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
             val result = tts.setLanguage(Locale.forLanguageTag("vi-VN"))
             ttsReady = result != TextToSpeech.LANG_MISSING_DATA &&
                 result != TextToSpeech.LANG_NOT_SUPPORTED
+        }
+        val text = pendingSpeech
+        pendingSpeech = null
+        if (ttsReady) {
+            if (text != null) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "balloon")
+        } else {
+            noVoiceToast("tiếng Việt")
         }
     }
 

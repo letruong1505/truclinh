@@ -31,7 +31,11 @@ class TopicActivity : Activity() {
                 lesson("👀", "Body", "#06D6A0", "english", "Body"),
                 lesson("🚌", "Transport", "#06D6A0", "english", "Transport"),
                 lesson("🍰", "Food", "#06D6A0", "english", "Food"),
-                lesson("⚽", "Sports", "#06D6A0", "english", "Sports")
+                lesson("⚽", "Sports", "#06D6A0", "english", "Sports"),
+                lesson("🎒", "School", "#06D6A0", "english", "School"),
+                lesson("☀️", "Weather", "#06D6A0", "english", "Weather"),
+                lesson("👕", "Clothes", "#06D6A0", "english", "Clothes"),
+                lesson("🥕", "Vegetables", "#06D6A0", "english", "Vegetables")
             ))
             "vietnamese" -> Pair("#FDEFF4", listOf(
                 lesson("📖", "Bảng chữ cái", "#FFB3C7", "vietnamese", "Bảng chữ cái"),

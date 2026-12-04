@@ -1,11 +1,17 @@
 package com.namlinh.truclinh
 
 import android.app.Activity
+import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.view.Gravity
-import android.widget.Button
+import android.view.MotionEvent
+import android.view.View
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import java.util.Locale
@@ -28,13 +34,6 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
     private var mode = Mode.COUNT
     private var answer = 0
     private var locked = false
-
-    // State for the MATCH ("nối số") mode
-    private val groupViews = mutableListOf<TextView>()
-    private val matchButtons = mutableMapOf<Int, Button>()
-    private var matchCounts: List<Int> = emptyList()
-    private val matchedGroups = mutableSetOf<Int>()
-    private var selectedGroup: Int? = null
 
     private val viNumbers = arrayOf(
         "không", "một", "hai", "ba", "bốn", "năm",
@@ -109,10 +108,6 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
         feedback.text = ""
         objectsBox.removeAllViews()
         choicesRow.removeAllViews()
-        groupViews.clear()
-        matchButtons.clear()
-        matchedGroups.clear()
-        selectedGroup = null
 
         when (mode) {
             Mode.COUNT -> {
@@ -181,75 +176,197 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
         }
     }
 
-    // ---- MATCH ("nối số"): tap a group, then tap the number that matches it ----
+    // ---- MATCH ("nối số"): drag from a group of fruit to the number that matches it ----
 
     private fun startMatchRound() {
-        prompt.text = "Chạm nhóm, rồi chạm số đúng"
+        prompt.text = "Kéo từ nhóm sang số đúng nhé"
         val counts = (1..6).shuffled().take(3)
-        matchCounts = counts
-        val fruit = fruits.random()
+        val board = MatchBoard(this, counts, fruits.random())
+        objectsBox.addView(board, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT
+        ))
+    }
 
-        counts.forEachIndexed { index, count ->
-            val group = TextView(this).apply {
-                text = fruit.repeat(count)
-                textSize = 36f
-                gravity = Gravity.CENTER_VERTICAL
-                background = roundedBg("#FFFFFF", 24)
-                setPadding(dp(16), dp(4), dp(16), dp(4))
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
-                ).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }
-                setOnClickListener { onGroupTap(index) }
-            }
-            groupViews.add(group)
-            objectsBox.addView(group)
+    /**
+     * Left: groups of fruit. Right: numbers. Drag from a group to a number to connect them.
+     * A right connection leaves a green line; a wrong one is refused.
+     */
+    private inner class MatchBoard(
+        context: Context,
+        private val counts: List<Int>,
+        fruit: String
+    ) : FrameLayout(context) {
+
+        private val leftCol = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        private val rightCol = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        private val groupViews = mutableListOf<LinearLayout>()
+        private val numberViews = mutableMapOf<Int, TextView>()
+        private val connected = mutableSetOf<Int>()           // group indexes already joined
+        private val connectedNumbers = mutableSetOf<Int>()    // numbers already used
+        private val lines = mutableListOf<Pair<Int, Int>>()   // (group index, number) joined
+        private var dragGroup: Int? = null
+        private var dragX = 0f
+        private var dragY = 0f
+
+        private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = dp(8).toFloat()
+            strokeCap = Paint.Cap.ROUND
         }
 
-        counts.shuffled().forEach { n ->
-            val button = choiceButton(n.toString()) { onNumberTap(n) }
-            matchButtons[n] = button
-            choicesRow.addView(button)
+        init {
+            counts.forEachIndexed { index, count ->
+                val card = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(16), 0, dp(16), 0)
+                    background = roundedBg("#FFFFFF", 24)
+                    addView(TextView(context).apply {
+                        text = fruit.repeat(count)
+                        textSize = 24f
+                    })
+                    layoutParams = LinearLayout.LayoutParams(dp(300), dp(72)).apply {
+                        bottomMargin = dp(12)
+                    }
+                }
+                groupViews.add(card)
+                leftCol.addView(card)
+            }
+
+            // Numbers appear in a shuffled order, so they never line up with the groups.
+            counts.shuffled().forEach { n ->
+                val circle = TextView(context).apply {
+                    text = n.toString()
+                    textSize = 30f
+                    gravity = Gravity.CENTER
+                    setTextColor(Color.parseColor("#2B2D42"))
+                    background = circleBg("#FFFFFF", "#118AB2")
+                    layoutParams = LinearLayout.LayoutParams(dp(80), dp(80)).apply {
+                        bottomMargin = dp(12)
+                    }
+                }
+                numberViews[n] = circle
+                rightCol.addView(circle)
+            }
+
+            addView(leftCol, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.START or Gravity.CENTER_VERTICAL
+            ).apply { marginStart = dp(8) })
+            addView(rightCol, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.END or Gravity.CENTER_VERTICAL
+            ).apply { marginEnd = dp(40) })
+        }
+
+        /** Position of a view's top-left corner inside this board. */
+        private fun originOf(v: View): Pair<Float, Float> {
+            var x = 0f
+            var y = 0f
+            var cur: View = v
+            while (cur !== this) {
+                x += cur.left
+                y += cur.top
+                cur = cur.parent as View
+            }
+            return x to y
+        }
+
+        private fun hit(v: View, x: Float, y: Float, pad: Float): Boolean {
+            val (ox, oy) = originOf(v)
+            return x >= ox - pad && x <= ox + v.width + pad &&
+                y >= oy - pad && y <= oy + v.height + pad
+        }
+
+        override fun onTouchEvent(e: MotionEvent): Boolean {
+            if (locked) return true
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    val index = groupViews.indexOfFirst { hit(it, e.x, e.y, 0f) }
+                    if (index < 0 || index in connected) return false
+                    dragGroup = index
+                    dragX = e.x
+                    dragY = e.y
+                    invalidate()
+                    return true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (dragGroup != null) {
+                        dragX = e.x
+                        dragY = e.y
+                        invalidate()
+                    }
+                }
+                MotionEvent.ACTION_UP -> {
+                    val group = dragGroup
+                    dragGroup = null
+                    if (group != null) {
+                        val target = numberViews.entries.firstOrNull { hit(it.value, e.x, e.y, dp(20).toFloat()) }
+                        if (target != null) tryConnect(group, target.key)
+                    }
+                    invalidate()
+                    return true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    dragGroup = null
+                    invalidate()
+                }
+            }
+            return true
+        }
+
+        private fun tryConnect(group: Int, number: Int) {
+            if (number in connectedNumbers) return
+            if (counts[group] == number) {
+                connected.add(group)
+                connectedNumbers.add(number)
+                lines.add(group to number)
+                groupViews[group].background = roundedBg("#06D6A0", 24)
+                numberViews[number]?.background = circleBg("#06D6A0", "#06D6A0")
+                numberViews[number]?.setTextColor(Color.WHITE)
+                feedback.text = "Trúc Linh ơi, đúng rồi!"
+                speak("Trúc Linh ơi, đúng rồi! ${viNumbers.getOrElse(number) { number.toString() }}")
+
+                if (connected.size == counts.size) {
+                    locked = true
+                    feedback.text = "Trúc Linh ơi, giỏi quá!"
+                    feedback.postDelayed({ newRound() }, 1800)
+                }
+            } else {
+                feedback.text = "Trúc Linh ơi, thử lại con nhé!"
+                speak("Trúc Linh ơi, thử lại con nhé")
+            }
+        }
+
+        override fun dispatchDraw(canvas: Canvas) {
+            // Lines sit under the cards and numbers, so draw them first.
+            lines.forEach { (group, number) ->
+                val (gx, gy) = originOf(groupViews[group])
+                val (nx, ny) = originOf(numberViews.getValue(number))
+                linePaint.color = Color.parseColor("#06D6A0")
+                canvas.drawLine(
+                    gx + groupViews[group].width, gy + groupViews[group].height / 2f,
+                    nx + numberViews.getValue(number).width / 2f,
+                    ny + numberViews.getValue(number).height / 2f,
+                    linePaint
+                )
+            }
+            dragGroup?.let { group ->
+                val (gx, gy) = originOf(groupViews[group])
+                linePaint.color = Color.parseColor("#FFD166")
+                canvas.drawLine(
+                    gx + groupViews[group].width, gy + groupViews[group].height / 2f,
+                    dragX, dragY, linePaint
+                )
+            }
+            super.dispatchDraw(canvas)
         }
     }
 
-    private fun onGroupTap(index: Int) {
-        if (locked || index in matchedGroups) return
-        selectedGroup = index
-        groupViews.forEachIndexed { i, view ->
-            if (i !in matchedGroups) {
-                view.background = roundedBg(if (i == index) "#FFD166" else "#FFFFFF", 24)
-            }
-        }
-    }
-
-    private fun onNumberTap(n: Int) {
-        if (locked) return
-        val index = selectedGroup
-        if (index == null) {
-            feedback.text = "Chạm nhóm trước nhé!"
-            speak("Chạm nhóm trước nhé")
-            return
-        }
-        if (matchCounts[index] == n) {
-            matchedGroups.add(index)
-            groupViews[index].background = roundedBg("#06D6A0", 24)
-            matchButtons[n]?.apply {
-                isEnabled = false
-                alpha = 0.3f
-            }
-            selectedGroup = null
-            feedback.text = "Trúc Linh ơi, đúng rồi!"
-            speak("Trúc Linh ơi, đúng rồi! ${viNumbers.getOrElse(n) { n.toString() }}")
-
-            if (matchedGroups.size == matchCounts.size) {
-                locked = true
-                feedback.text = "Trúc Linh ơi, giỏi quá!"
-                choicesRow.postDelayed({ newRound() }, 1800)
-            }
-        } else {
-            feedback.text = "Trúc Linh ơi, thử lại con nhé!"
-            speak("Trúc Linh ơi, thử lại con nhé")
-        }
+    private fun circleBg(fill: String, stroke: String) = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setColor(Color.parseColor(fill))
+        setStroke(dp(4), Color.parseColor(stroke))
     }
 
     private fun speak(text: String) {
