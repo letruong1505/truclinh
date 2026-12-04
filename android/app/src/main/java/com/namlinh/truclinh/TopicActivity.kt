@@ -47,7 +47,6 @@ class TopicActivity : Activity() {
             else -> Pair("#E8F7FF", listOf(
                 game("🐟", "Đếm cá", MathActivity::class.java, "mode", "count"),
                 game("🍎", "Đếm quả", MathActivity::class.java, "mode", "fruit"),
-                game("➕", "Phép cộng", MathActivity::class.java, "mode", "add"),
                 game("🔗", "Nối số", MathActivity::class.java, "mode", "match"),
                 Card("🎈", "Bắn bóng", "#FFD166") {
                     startActivity(Intent(this, BalloonActivity::class.java))

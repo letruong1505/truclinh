@@ -19,14 +19,19 @@ import java.util.Locale
 import kotlin.random.Random
 
 /**
- * "Bắn bóng bay": balloons float up with numbers or sums on them.
- * Tap the one that matches the target. Wrong balloons that float away are replaced.
+ * "Bắn bóng bay": balloons float up with numbers on them.
+ * Tap the one that matches the target. Balloons that float away are replaced.
  */
 class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
 
     private class Balloon(val view: TextView, val value: Int, val correct: Boolean) {
         var animator: ObjectAnimator? = null
         var popped = false
+    }
+
+    companion object {
+        // Total balloons on screen: one correct, the rest wrong. Kept low so they are easy to see.
+        private const val BALLOON_COUNT = 10
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -41,7 +46,6 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
     private lateinit var scoreText: TextView
 
     private var target = 0
-    private var isSum = false
     private var score = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -94,19 +98,18 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
     private fun startRound() {
         balloons.toList().forEach { removeBalloon(it) }
         feedback.text = ""
-        isSum = Random.nextBoolean()
         target = Random.nextInt(1, 11)
-        prompt.text = if (isSum) "Bắn bóng có phép tính = $target" else "Bắn bóng có số $target"
+        prompt.text = "Bắn bóng có số $target"
         speak(prompt.text.toString())
 
         spawnBalloon(correct = true)
-        repeat(2) { spawnBalloon(correct = false) }
+        repeat(BALLOON_COUNT - 1) { spawnBalloon(correct = false) }
     }
 
     private fun spawnBalloon(correct: Boolean) {
-        val (label, value) = makeLabel(correct)
+        val value = if (correct) target else wrongNumber()
         val view = TextView(this).apply {
-            text = label
+            text = value.toString()
             textSize = 30f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
@@ -142,28 +145,13 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
         fly.start()
     }
 
-    /** Returns the label on the balloon and the number it stands for. */
-    private fun makeLabel(correct: Boolean): Pair<String, Int> {
-        if (!isSum) {
-            var n = target
-            if (!correct) {
-                do {
-                    n = Random.nextInt(1, 11)
-                } while (n == target)
-            }
-            return n.toString() to n
-        }
-        if (correct) {
-            val a = Random.nextInt(0, target + 1)
-            return "$a+${target - a}" to target
-        }
-        var a = 0
-        var b = 0
+    /** A number from 1 to 10 that is not the target. */
+    private fun wrongNumber(): Int {
+        var n: Int
         do {
-            a = Random.nextInt(0, 6)
-            b = Random.nextInt(0, 6)
-        } while (a + b == target)
-        return "$a+$b" to a + b
+            n = Random.nextInt(1, 11)
+        } while (n == target)
+        return n
     }
 
     private fun onBalloonTap(balloon: Balloon) {

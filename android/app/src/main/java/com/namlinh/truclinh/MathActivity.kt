@@ -13,7 +13,7 @@ import kotlin.random.Random
 
 class MathActivity : Activity(), TextToSpeech.OnInitListener {
 
-    private enum class Mode { COUNT, FRUIT, ADD, MATCH }
+    private enum class Mode { COUNT, FRUIT, MATCH }
 
     private val fruits = listOf("🍎", "🍌", "🍊", "🍇", "🍓", "🍉")
 
@@ -47,7 +47,6 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
 
         mode = when (intent.getStringExtra("mode")) {
             "fruit" -> Mode.FRUIT
-            "add" -> Mode.ADD
             "match" -> Mode.MATCH
             else -> Mode.COUNT
         }
@@ -127,14 +126,6 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
                 val fruit = fruits.random()
                 prompt.text = "Đếm xem có mấy quả?"
                 drawObjects(List(answer) { fruit })
-                showNumberChoices(makeOptions(answer))
-            }
-            Mode.ADD -> {
-                val a = Random.nextInt(1, 4)
-                val b = Random.nextInt(1, 6 - a)
-                answer = a + b
-                prompt.text = "$a + $b = ?"
-                drawObjects(List(answer) { "🍎" })
                 showNumberChoices(makeOptions(answer))
             }
             Mode.MATCH -> startMatchRound()
