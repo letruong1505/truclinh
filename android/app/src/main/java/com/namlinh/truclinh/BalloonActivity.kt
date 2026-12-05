@@ -5,6 +5,7 @@ import android.animation.AnimatorListenerAdapter
 import android.animation.ObjectAnimator
 import android.app.Activity
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -12,6 +13,7 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.view.Gravity
+import android.view.MotionEvent
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -20,7 +22,8 @@ import kotlin.random.Random
 
 /**
  * "Bắn bóng bay": balloons float up with numbers on them.
- * Tap the one that matches the target. Balloons that float away are replaced.
+ * Tap the sky to shoot a ball up from the bottom. Hit the balloon with the target number.
+ * Balloons that float away or are hit are replaced.
  */
 class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
 
@@ -75,6 +78,10 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
         topBar.addView(scoreText)
 
         sky = FrameLayout(this)
+        sky.setOnTouchListener { _, e ->
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) fire(e.x)
+            true
+        }
 
         feedback = TextView(this).apply {
             textSize = 24f
@@ -121,7 +128,6 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
             }
         }
         val balloon = Balloon(view, value, correct)
-        view.setOnClickListener { onBalloonTap(balloon) }
         sky.addView(view, FrameLayout.LayoutParams(dp(120), dp(120)))
         balloons.add(balloon)
 
@@ -155,10 +161,52 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
         return n
     }
 
-    private fun onBalloonTap(balloon: Balloon) {
+    /** Shoots a small ball up from the bottom of the sky, at the x position of the touch. */
+    private fun fire(x: Float) {
+        val shot = View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#FFD166"))
+                setStroke(dp(3), Color.WHITE)
+            }
+        }
+        sky.addView(shot, FrameLayout.LayoutParams(dp(20), dp(20)))
+        shot.x = x - dp(10)
+        shot.y = sky.height - dp(20).toFloat()
+
+        val shotRect = Rect()
+        val balloonRect = Rect()
+        var hit = false
+        ObjectAnimator.ofFloat(shot, "translationY", 0f, -sky.height.toFloat()).apply {
+            duration = 900
+            addUpdateListener {
+                if (hit) return@addUpdateListener
+                shot.getHitRect(shotRect)
+                val balloon = balloons.firstOrNull { b ->
+                    b.view.getHitRect(balloonRect)
+                    Rect.intersects(shotRect, balloonRect)
+                }
+                if (balloon != null) {
+                    hit = true
+                    cancel()
+                    sky.removeView(shot)
+                    onShotHit(balloon)
+                }
+            }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    sky.removeView(shot)
+                }
+            })
+            start()
+        }
+    }
+
+    /** The target number pops and scores. A wrong number also pops, and a new wrong one takes its place. */
+    private fun onShotHit(balloon: Balloon) {
         if (balloon.popped) return
+        balloon.popped = true
         if (balloon.value == target) {
-            balloon.popped = true
             score++
             scoreText.text = "⭐ $score"
             feedback.text = "Trúc Linh ơi, giỏi quá!"
@@ -166,6 +214,8 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
             removeBalloon(balloon)
             handler.postDelayed({ startRound() }, 1200)
         } else {
+            removeBalloon(balloon)
+            spawnBalloon(correct = false)
             feedback.text = "Trúc Linh ơi, thử lại con nhé!"
             speak("Trúc Linh ơi, thử lại con nhé")
         }
