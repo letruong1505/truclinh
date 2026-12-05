@@ -14,6 +14,7 @@ import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
