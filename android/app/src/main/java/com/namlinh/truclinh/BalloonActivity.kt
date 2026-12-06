@@ -45,6 +45,7 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
     private lateinit var tts: TextToSpeech
     private var ttsReady = false
     private var pendingSpeech: String? = null
+    private var shotInFlight = false
     private lateinit var sky: FrameLayout
     private lateinit var prompt: TextView
     private lateinit var feedback: TextView
@@ -80,7 +81,8 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
 
         sky = FrameLayout(this)
         sky.setOnTouchListener { _, e ->
-            if (e.actionMasked == MotionEvent.ACTION_DOWN) fire(e.x)
+            // One ball in the air at a time, so extra taps do not make the screen chaotic.
+            if (e.actionMasked == MotionEvent.ACTION_DOWN && !shotInFlight) fire(e.x)
             true
         }
 
@@ -174,9 +176,11 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
         sky.addView(shot, FrameLayout.LayoutParams(dp(20), dp(20)))
         shot.x = x - dp(10)
         shot.y = sky.height - dp(20).toFloat()
+        shotInFlight = true
 
         val shotRect = Rect()
         val balloonRect = Rect()
+        val slack = dp(8)
         var hit = false
         ObjectAnimator.ofFloat(shot, "translationY", 0f, -sky.height.toFloat()).apply {
             duration = 900
@@ -185,18 +189,21 @@ class BalloonActivity : Activity(), TextToSpeech.OnInitListener {
                 shot.getHitRect(shotRect)
                 val balloon = balloons.firstOrNull { b ->
                     b.view.getHitRect(balloonRect)
+                    balloonRect.inset(-slack, -slack)
                     Rect.intersects(shotRect, balloonRect)
                 }
                 if (balloon != null) {
                     hit = true
                     cancel()
                     sky.removeView(shot)
+                    shotInFlight = false
                     onShotHit(balloon)
                 }
             }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     sky.removeView(shot)
+                    shotInFlight = false
                 }
             })
             start()

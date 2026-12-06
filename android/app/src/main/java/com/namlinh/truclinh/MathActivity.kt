@@ -21,6 +21,9 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
 
     private enum class Mode { COUNT, FRUIT, MATCH }
 
+    // Number of rows in the matching game. Each row is one group and one number.
+    private val MATCH_ROWS = 5
+
     private val fruits = listOf("🍎", "🍌", "🍊", "🍇", "🍓", "🍉")
 
     private lateinit var tts: TextToSpeech
@@ -180,7 +183,7 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
 
     private fun startMatchRound() {
         prompt.text = "Kéo từ nhóm sang số đúng nhé"
-        val counts = (1..6).shuffled().take(3)
+        val counts = (1..6).shuffled().take(MATCH_ROWS)
         val board = MatchBoard(this, counts, fruits.random())
         objectsBox.addView(board, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT
@@ -223,10 +226,10 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
                     background = roundedBg("#FFFFFF", 24)
                     addView(TextView(context).apply {
                         text = fruit.repeat(count)
-                        textSize = 24f
+                        textSize = 20f
                     })
-                    layoutParams = LinearLayout.LayoutParams(dp(300), dp(72)).apply {
-                        bottomMargin = dp(12)
+                    layoutParams = LinearLayout.LayoutParams(dp(300), dp(54)).apply {
+                        bottomMargin = dp(4)
                     }
                 }
                 groupViews.add(card)
@@ -237,12 +240,12 @@ class MathActivity : Activity(), TextToSpeech.OnInitListener {
             counts.shuffled().forEach { n ->
                 val circle = TextView(context).apply {
                     text = n.toString()
-                    textSize = 30f
+                    textSize = 24f
                     gravity = Gravity.CENTER
                     setTextColor(Color.parseColor("#2B2D42"))
                     background = circleBg("#FFFFFF", "#118AB2")
-                    layoutParams = LinearLayout.LayoutParams(dp(80), dp(80)).apply {
-                        bottomMargin = dp(12)
+                    layoutParams = LinearLayout.LayoutParams(dp(56), dp(56)).apply {
+                        bottomMargin = dp(4)
                     }
                 }
                 numberViews[n] = circle
